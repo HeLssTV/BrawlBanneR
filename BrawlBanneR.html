@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BrawlBanneR</title>
+<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+<style>
+  body {
+    margin: 0;
+    font-family: 'VT323', monospace;
+    background-color: #000;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    justify-content: flex-start;
+    padding-top: 50px;
+    overflow: hidden;
+    position: relative;
+  }
+  #warning {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    color: #ff5555;
+    font-size: 14px;
+    font-family: 'VT323', monospace;
+    z-index: 3;
+  }
+  h1 {
+    color: #00ffff;
+    text-shadow: 0 0 10px #00ffff, 0 0 20px #00ffff, 0 0 30px #00ffff;
+    font-size: 50px;
+    margin-bottom: 10px;
+    z-index: 2;
+    text-align: center;
+  }
+  #subtitle {
+    color: #aaffff;
+    font-size: 18px;
+    margin-bottom: 30px;
+    z-index: 2;
+  }
+  label {
+    margin-top: 20px;
+    font-size: 16px;
+    display: block;
+    z-index: 2;
+  }
+  input {
+    padding: 10px;
+    font-size: 16px;
+    border-radius: 6px;
+    border: none;
+    margin-top: 5px;
+    width: 250px;
+    max-width: 80vw;
+    text-align: center;
+    z-index: 2;
+  }
+  #banButton {
+    padding: 15px 30px;
+    font-size: 18px;
+    background-color: #ff0000;
+    border: none;
+    color: #fff;
+    cursor: pointer;
+    border-radius: 8px;
+    margin-top: 30px;
+    font-family: 'VT323', monospace;
+    z-index: 2;
+  }
+  #loader {
+    margin-top: 20px;
+    width: 60px;
+    height: 60px;
+    border: 6px solid #333;
+    border-top: 6px solid #00ffff;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    clip-path: polygon(50% 0%, 90% 10%, 100% 50%, 90% 90%, 50% 100%, 10% 90%, 0% 50%, 10% 10%);
+    display: none;
+    z-index: 2;
+  }
+  @keyframes spin {
+    0% { transform: rotate(0deg);}
+    100% { transform: rotate(360deg);}
+  }
+  #message {
+    margin-top: 20px;
+    font-size: 22px;
+    color: #ff0000;
+    font-family: 'VT323', monospace;
+    min-height: 30px;
+    text-align: center;
+    z-index: 2;
+    word-break: break-word;
+    max-width: 90vw;
+    text-shadow: 0 0 5px #ff5555, 0 0 10px #ff5555;
+  }
+  #bgCanvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+  }
+  #socialLinks {
+    margin-top: 30px;
+    display: flex;
+    gap: 30px;
+    z-index: 2;
+  }
+  #socialLinks a {
+    color: #00ffff;
+    font-size: 28px;
+    transition: 0.3s;
+  }
+  #socialLinks a:hover {
+    color: #ffffff;
+  }
+  @media (max-width: 600px) {
+    h1 { font-size: 35px; }
+    input { width: 90%; }
+    #message { font-size: 18px; }
+    #banButton { font-size: 16px; padding: 12px 25px; }
+    #socialLinks a { font-size: 24px; }
+  }
+</style>
+</head>
+<body>
+<div id="warning">⚠️ This tool is not authorized by Supercell. We are not responsible for any consequences.</div>
+
+<canvas id="bgCanvas"></canvas>
+
+<h1>BrawlBanneR</h1>
+<div id="subtitle">Created by HeLss</div>
+
+<label for="playerName">Enter player name:</label>
+<input type="text" id="playerName" placeholder="Player Name">
+
+<label for="playerID">Enter player ID:</label>
+<input type="text" id="playerID" placeholder="ID">
+
+<label for="playerServer">Enter player server location:</label>
+<input type="text" id="playerServer" placeholder="Server Location">
+
+<button id="banButton">Ban</button>
+
+<div id="loader"></div>
+<div id="message"></div>
+
+<div id="socialLinks">
+  <a href="https://instagram.com/jxsthzls" target="_blank"><i class="fab fa-instagram"></i></a>
+  <a href="https://youtube.com/@helsbrawl?si=lC2bHtYO3J7Wc0Wx" target="_blank"><i class="fab fa-youtube"></i></a>
+  <a href="https://discord.com/invite/germwhqTWA" target="_blank"><i class="fab fa-discord"></i></a>
+</div>
+
+<script>
+const banButton = document.getElementById('banButton');
+const message = document.getElementById('message');
+const loader = document.getElementById('loader');
+const playerID = document.getElementById('playerID');
+const playerName = document.getElementById('playerName');
+const playerServer = document.getElementById('playerServer');
+
+// Background canvas setup
+const canvas = document.getElementById('bgCanvas');
+const ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let points = [];
+for(let i=0; i<50; i++){
+  points.push({x: Math.random()*canvas.width, y: Math.random()*canvas.height, r: Math.random()*2+1, color: Math.random()>0.5?'#ff0000':'#00ff00'});
+}
+
+let matrixChars = "0123456789ABCDEF$#@*";
+let matrix = [];
+for(let i=0; i<100; i++){
+  matrix.push({x: i*20, y: Math.random()*canvas.height});
+}
+
+function animateBackground(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  
+  points.forEach(p=>{
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+    ctx.fillStyle = p.color;
+    ctx.fill();
+  });
+
+  ctx.fillStyle = "#0f0";
+  ctx.font = "16px monospace";
+  matrix.forEach(m=>{
+    let char = matrixChars[Math.floor(Math.random()*matrixChars.length)];
+    ctx.fillText(char, m.x, m.y);
+    m.y += 2;
+    if(m.y>canvas.height) m.y=0;
+  });
+
+  requestAnimationFrame(animateBackground);
+}
+animateBackground();
+
+// Ban button functionality
+banButton.addEventListener('click', () => {
+  const id = playerID.value.trim();
+  const name = playerName.value.trim();
+  const server = playerServer.value.trim();
+
+  if(!id || !name || !server) {
+    alert("Please enter player name, ID, and server location!");
+    return;
+  }
+
+  banButton.disabled = true;
+  loader.style.display = "block";
+  message.textContent = "";
+
+  const steps = [
+    "Searching player ID...",
+    "Player ID found",
+    `Connecting to ${server} server...`,
+    "Server connected",
+    "Processing to ban..."
+  ];
+
+  let i = 0;
+  function showNextStep() {
+    if(i < steps.length) {
+      message.textContent = steps[i];
+      let delay = steps[i] === "Processing to ban..." ? 5000 : 2000;
+      i++;
+      setTimeout(showNextStep, delay);
+    } else {
+      loader.style.display = "none";
+      setTimeout(() => {
+        message.textContent = `Player ${name} (ID: ${id}) banned!`;
+      }, 500);
+    }
+  }
+
+  showNextStep();
+});
+</script>
+</body>
+</html>
